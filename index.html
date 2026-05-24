@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Iron Will">
+<title>Iron Will</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#060606;--s1:#0f0f0f;--s2:#161616;--s3:#1e1e1e;
+  --b1:rgba(255,255,255,0.05);--b2:rgba(255,255,255,0.1);--b3:rgba(255,255,255,0.18);
+  --t1:#e8e4dc;--t2:#7a776f;--t3:#3d3b37;
+  --acc:#92400e;--acc2:#b45309;
+  --green:#4ade80;--amber:#f59e0b;--red:#ef4444;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--t1);max-width:430px;margin:0 auto;min-height:100vh;overflow-x:hidden}
+
+/* MORNING GATE */
+#gate{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2.5rem 2rem;text-align:center}
+.gate-step{display:none;flex-direction:column;align-items:center;justify-content:center;width:100%;max-width:340px;animation:fade-up .5s ease}
+.gate-step.active{display:flex}
+@keyframes fade-up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.gate-brand{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--t3);margin-bottom:3rem}
+.gate-day{font-family:'DM Serif Display',serif;font-size:72px;line-height:1;color:var(--t1);margin-bottom:.5rem}
+.gate-day-label{font-size:11px;color:var(--t3);letter-spacing:.15em;text-transform:uppercase;margin-bottom:2rem}
+.gate-greeting{font-family:'DM Serif Display',serif;font-style:italic;font-size:22px;color:var(--t2);line-height:1.5;margin-bottom:3rem}
+.gate-tap{font-size:11px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase}
+.affirm-list{width:100%;margin-bottom:2.5rem}
+.affirm-item{border:0.5px solid var(--b1);border-radius:12px;padding:1.1rem 1.25rem;margin-bottom:10px;text-align:left;cursor:pointer;transition:all .2s;background:transparent}
+.affirm-item.ticked{background:rgba(255,255,255,0.03);border-color:var(--b2)}
+.affirm-item-row{display:flex;align-items:center;gap:12px}
+.affirm-tick{width:20px;height:20px;border:0.5px solid var(--t3);border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:transparent;transition:all .2s}
+.affirm-item.ticked .affirm-tick{border-color:var(--t2);color:var(--t2)}
+.affirm-text{font-size:14px;color:var(--t2);line-height:1.5;transition:color .2s}
+.affirm-item.ticked .affirm-text{color:var(--t1)}
+.gate-msg{font-family:'DM Serif Display',serif;font-style:italic;font-size:19px;color:var(--t1);line-height:1.7;margin-bottom:2.5rem}
+.gate-msg-src{font-size:11px;color:var(--t3);margin-bottom:2.5rem}
+.gate-countdown{font-size:11px;color:var(--t3);margin-bottom:1.5rem;letter-spacing:.08em}
+.gate-btn{background:none;border:0.5px solid var(--b2);border-radius:10px;padding:14px 2.5rem;font-size:13px;color:var(--t2);cursor:pointer;font-family:'DM Sans',sans-serif;letter-spacing:.05em;transition:all .2s}
+.gate-btn:not(:disabled):hover{border-color:var(--b3);color:var(--t1)}
+.gate-btn:disabled{opacity:.35;cursor:not-allowed}
+.gate-next{background:none;border:none;font-size:12px;color:var(--t3);cursor:pointer;font-family:'DM Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:8px;margin-top:1rem}
+
+/* TABS */
+.tabs{display:flex;border-bottom:0.5px solid var(--b1);background:var(--bg);position:sticky;top:0;z-index:100}
+.tb{flex:1;padding:10px 2px 8px;font-size:9px;letter-spacing:.07em;text-transform:uppercase;color:var(--t3);background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;border-bottom:1px solid transparent;font-family:'DM Sans',sans-serif;transition:color .2s}
+.tb svg{width:17px;height:17px}
+.tb.active{color:var(--t1);border-bottom-color:var(--t1)}
+
+/* PAGES */
+.tc{display:none;padding:1.5rem 1.25rem 5rem;animation:pg-in .2s ease}
+.tc.active{display:block}
+@keyframes pg-in{from{opacity:0}to{opacity:1}}
+
+/* HOME */
+.ring-wrap{position:relative;width:170px;height:170px;margin:1.25rem auto .25rem;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.ring-wrap svg{position:absolute;top:0;left:0}
+.snum{font-family:'DM Serif Display',serif;font-size:58px;line-height:1;color:var(--t1);text-align:center}
+.slabel{font-size:10px;color:var(--t3);margin-top:4px;text-align:center;letter-spacing:.14em;text-transform:uppercase}
+.smsg{text-align:center;font-size:13px;color:var(--t2);margin:.75rem 0 1.25rem;line-height:1.65;padding:0 .5rem}
+
+.cal-wrap{margin-bottom:1.25rem}
+.cal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+.cal-title{font-size:10px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase}
+.cal-legend{display:flex;gap:10px}
+.cal-leg{display:flex;align-items:center;gap:4px;font-size:9px;color:var(--t3)}
+.cal-leg-dot{width:7px;height:7px;border-radius:2px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cdl{font-size:9px;color:var(--t3);text-align:center;padding-bottom:2px}
+.cd{aspect-ratio:1;border-radius:2px;background:var(--s2)}
+.cd.clean{background:rgba(74,222,128,0.18);border:0.5px solid rgba(74,222,128,0.25)}
+.cd.relapse{background:rgba(239,68,68,0.15);border:0.5px solid rgba(239,68,68,0.2)}
+.cd.today{outline:1px solid rgba(255,255,255,0.2);outline-offset:1px}
+.cd.future{background:transparent}
+
+.qcard{background:var(--s1);border-radius:12px;padding:1rem 1.25rem;margin-bottom:1rem;border:0.5px solid var(--b1)}
+.qt{font-family:'DM Serif Display',serif;font-style:italic;font-size:15px;line-height:1.65;color:var(--t1);margin-bottom:7px}
+.qs{font-size:10px;color:var(--t3);letter-spacing:.05em}
+
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:7px}
+.bcln{background:none;border:0.5px solid var(--b2);border-radius:10px;padding:12px 8px;font-size:13px;font-weight:500;cursor:pointer;color:var(--t1);font-family:'DM Sans',sans-serif;transition:background .15s}
+.bcln:active{background:var(--s2)}
+.brel{background:none;border:0.5px solid var(--b1);border-radius:10px;padding:12px 8px;font-size:13px;cursor:pointer;color:var(--t3);font-family:'DM Sans',sans-serif}
+.bsos{background:none;border:none;font-size:12px;color:#7f1d1d;cursor:pointer;padding:8px;width:100%;text-align:center;font-family:'DM Sans',sans-serif;letter-spacing:.03em}
+
+.setup-link{text-align:center;margin-top:1.5rem;padding-top:1.5rem;border-top:0.5px solid var(--b1)}
+.setup-link p{font-size:11px;color:var(--t3);line-height:1.6;margin-bottom:.5rem}
+.setup-link button{background:none;border:none;font-size:11px;color:var(--t2);cursor:pointer;font-family:'DM Sans',sans-serif;text-decoration:underline;text-underline-offset:3px}
+
+/* SOS */
+.sos-hdr{border-radius:12px;padding:1.25rem;margin-bottom:1rem;text-align:center;border:0.5px solid rgba(127,29,29,0.3);background:rgba(127,29,29,0.07)}
+.sos-ttl{font-family:'DM Serif Display',serif;font-size:21px;color:#fca5a5;margin-bottom:6px}
+.sos-sub{font-size:13px;color:var(--t2);line-height:1.6}
+.timer-btn{width:100%;background:var(--s1);border:0.5px solid var(--b2);border-radius:12px;padding:1.25rem;cursor:pointer;margin-bottom:1rem;text-align:center;font-family:'DM Sans',sans-serif;transition:background .15s}
+.timer-btn:active{background:var(--s2)}
+.timer-d{font-family:'DM Serif Display',serif;font-size:50px;color:var(--t1);letter-spacing:3px;margin-bottom:4px}
+.timer-l{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.1em}
+.slbl{font-size:9px;font-weight:500;letter-spacing:.14em;color:var(--t3);text-transform:uppercase;margin:1rem 0 .5rem}
+.tc-card{background:var(--s1);border-radius:12px;padding:.85rem 1rem;margin-bottom:7px;display:flex;align-items:flex-start;gap:12px;border:0.5px solid var(--b1);cursor:pointer;transition:border-color .2s}
+.tc-card.done{border-color:rgba(74,222,128,0.3)}
+.tc-icon{width:32px;height:32px;border-radius:7px;background:var(--s2);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.tc-icon svg{width:15px;height:15px;color:var(--t2)}
+.tc-ttl{font-size:13px;font-weight:500;color:var(--t1);margin-bottom:3px}
+.tc-desc{font-size:11px;color:var(--t2);line-height:1.55}
+
+.reality-card{border-radius:12px;padding:1.1rem 1.25rem;margin-bottom:7px;border-left:2px solid rgba(127,29,29,0.4);background:var(--s1)}
+.reality-label{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--t3);margin-bottom:7px}
+.reality-text{font-family:'DM Serif Display',serif;font-style:italic;font-size:15px;line-height:1.65;color:var(--t2)}
+
+/* JOURNAL */
+.log-form{background:var(--s1);border-radius:12px;padding:1.1rem 1.25rem;margin-bottom:1rem;border:0.5px solid var(--b1)}
+.lf-title{font-size:12px;font-weight:500;color:var(--t1);margin-bottom:.9rem}
+.form-label{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--t3);margin-bottom:6px;display:block}
+.chip-row{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:.9rem}
+.chip{background:var(--s2);border:0.5px solid var(--b1);border-radius:100px;padding:4px 11px;font-size:11px;color:var(--t2);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s}
+.chip.selected{background:rgba(255,255,255,0.06);border-color:var(--b3);color:var(--t1)}
+.outcome-row{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:.9rem}
+.oc-btn{background:var(--s2);border:0.5px solid var(--b1);border-radius:9px;padding:10px 8px;font-size:12px;color:var(--t2);cursor:pointer;text-align:center;font-family:'DM Sans',sans-serif;transition:all .15s}
+.oc-btn.sr{background:rgba(74,222,128,0.07);border-color:rgba(74,222,128,0.25);color:var(--green)}
+.oc-btn.sg{background:rgba(239,68,68,0.07);border-color:rgba(239,68,68,0.2);color:var(--red)}
+.log-btn{width:100%;background:none;border:0.5px solid var(--b2);border-radius:9px;padding:10px;font-size:12px;font-weight:500;color:var(--t1);cursor:pointer;font-family:'DM Sans',sans-serif}
+.patterns-card{background:var(--s1);border-radius:12px;padding:1rem 1.25rem;margin-bottom:.9rem;border:0.5px solid var(--b1)}
+.pat-title{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--t3);margin-bottom:.8rem}
+.pat-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:0.5px solid var(--b1)}
+.pat-row:last-child{border-bottom:none}
+.pat-label{font-size:11px;color:var(--t2)}
+.pat-val{font-size:12px;font-weight:500;color:var(--t1)}
+.entry{padding:.75rem 0;border-bottom:0.5px solid var(--b1);display:flex;justify-content:space-between;align-items:flex-start}
+.entry:last-child{border-bottom:none}
+.entry-meta{font-size:10px;color:var(--t3);margin-bottom:2px}
+.entry-trigger{font-size:12px;color:var(--t2)}
+.eo{font-size:10px;padding:2px 8px;border-radius:100px}
+.eo.r{background:rgba(74,222,128,0.08);color:var(--green)}
+.eo.g{background:rgba(239,68,68,0.08);color:var(--red)}
+
+/* WORDS */
+.aq{border-bottom:0.5px solid var(--b1);padding:.85rem 0}
+.aq:last-child{border-bottom:none}
+.at{font-family:'DM Serif Display',serif;font-style:italic;font-size:15px;line-height:1.65;color:var(--t1);margin-bottom:5px}
+.asrc{font-size:10px;color:var(--t3)}
+.badge{display:inline-block;font-size:9px;padding:2px 9px;border-radius:100px;margin-bottom:7px;letter-spacing:.07em;text-transform:uppercase}
+.bf{background:rgba(59,130,246,0.08);color:#93c5fd}
+.bph{background:var(--s2);color:var(--t3)}
+.bsc{background:rgba(74,222,128,0.06);color:#86efac}
+
+/* COST */
+.cost-sect{font-family:'DM Serif Display',serif;font-size:17px;color:var(--t1);margin:1.5rem 0 .7rem}
+.cc{border-radius:12px;padding:.9rem 1.25rem;margin-bottom:7px;border-left:1.5px solid;background:var(--s1)}
+.cc-ttl{font-size:13px;font-weight:500;color:var(--t1);margin-bottom:4px}
+.cc-desc{font-size:12px;color:var(--t2);line-height:1.65}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:5000;display:flex;align-items:flex-end;justify-content:center;padding:1rem;display:none}
+.modal-overlay.open{display:flex;animation:fade-in .2s ease}
+@keyframes fade-in{from{opacity:0}to{opacity:1}}
+.modal{background:var(--s1);border-radius:16px;padding:1.5rem;width:100%;max-width:400px;border:0.5px solid var(--b1)}
+.modal h3{font-family:'DM Serif Display',serif;font-size:18px;color:var(--t1);margin-bottom:1rem}
+.modal p{font-size:13px;color:var(--t2);line-height:1.7;margin-bottom:.75rem}
+.modal ol{padding-left:1.25rem}
+.modal ol li{font-size:13px;color:var(--t2);line-height:1.7;margin-bottom:.4rem}
+.modal-close{width:100%;background:none;border:0.5px solid var(--b2);border-radius:9px;padding:12px;font-size:13px;color:var(--t1);cursor:pointer;margin-top:1.25rem;font-family:'DM Sans',sans-serif}
+</style>
+</head>
+<body>
+
+<!-- MORNING GATE -->
+<div id="gate">
+
+  <!-- Step 0: Greeting -->
+  <div class="gate-step active" id="gs0">
+    <div class="gate-brand">Iron Will</div>
+    <div class="gate-day" id="g-streak">0</div>
+    <div class="gate-day-label" id="g-daylabel">days clean</div>
+    <div class="gate-greeting" id="g-greeting">Good morning.</div>
+    <div class="gate-tap">Tap to continue</div>
+    <button class="gate-next" onclick="nextStep(1)" style="margin-top:1.5rem">Continue</button>
+  </div>
+
+  <!-- Step 1: Affirmations -->
+  <div class="gate-step" id="gs1">
+    <div class="gate-brand" style="margin-bottom:2rem">Lock these in before today begins</div>
+    <div class="affirm-list">
+      <div class="affirm-item" onclick="tickAffirm(this)">
+        <div class="affirm-item-row"><div class="affirm-tick">&#10003;</div><div class="affirm-text">I am building a man I am proud of.</div></div>
+      </div>
+      <div class="affirm-item" onclick="tickAffirm(this)">
+        <div class="affirm-item-row"><div class="affirm-tick">&#10003;</div><div class="affirm-text">What I do in private shapes who I become in public.</div></div>
+      </div>
+      <div class="affirm-item" onclick="tickAffirm(this)">
+        <div class="affirm-item-row"><div class="affirm-tick">&#10003;</div><div class="affirm-text">I choose strength over comfort — today and every day.</div></div>
+      </div>
+    </div>
+    <button class="gate-btn" id="affirm-next" onclick="nextStep(2)" disabled>Continue</button>
+  </div>
+
+  <!-- Step 2: Daily message -->
+  <div class="gate-step" id="gs2">
+    <div class="gate-brand" style="margin-bottom:2.5rem">Read this</div>
+    <div class="gate-msg" id="g-msg"></div>
+    <div class="gate-msg-src" id="g-msg-src"></div>
+    <div class="gate-countdown" id="g-cd">Read carefully. Continue in <span id="g-t">15</span>s</div>
+    <button class="gate-btn" id="gate-final" onclick="completeGate()" disabled>Begin your day</button>
+  </div>
+
+</div>
+<!-- END GATE -->
+
+<div class="tabs">
+  <button class="tb active" id="tb-home" onclick="showTab('home')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+    Today
+  </button>
+  <button class="tb" id="tb-sos" onclick="showTab('sos')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    SOS
+  </button>
+  <button class="tb" id="tb-journal" onclick="showTab('journal')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+    Journal
+  </button>
+  <button class="tb" id="tb-words" onclick="showTab('words')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+    Words
+  </button>
+  <button class="tb" id="tb-costs" onclick="showTab('costs')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    Cost
+  </button>
+</div>
+
+<!-- HOME -->
+<div id="home" class="tc active">
+  <div class="ring-wrap">
+    <svg width="170" height="170" viewBox="0 0 170 170" aria-hidden="true">
+      <circle cx="85" cy="85" r="74" fill="none" stroke="#111" stroke-width="6"/>
+      <circle id="prog" cx="85" cy="85" r="74" fill="none" stroke="#ef4444" stroke-width="6"
+        stroke-linecap="round" stroke-dasharray="464.96" stroke-dashoffset="464.96"
+        transform="rotate(-90 85 85)" style="transition:stroke-dashoffset .8s ease,stroke .5s"/>
+    </svg>
+    <div id="snum" class="snum">0</div>
+    <div class="slabel">Days Clean</div>
+  </div>
+  <p class="smsg" id="smsg"></p>
+
+  <div class="cal-wrap">
+    <div class="cal-header">
+      <div class="cal-title">5-week history</div>
+      <div class="cal-legend">
+        <div class="cal-leg"><div class="cal-leg-dot" style="background:rgba(74,222,128,0.35)"></div>Clean</div>
+        <div class="cal-leg"><div class="cal-leg-dot" style="background:rgba(239,68,68,0.3)"></div>Relapse</div>
+      </div>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+  </div>
+
+  <div class="qcard">
+    <div class="qt" id="dq"></div>
+    <div class="qs" id="dqs"></div>
+  </div>
+
+  <div class="btn-row">
+    <button class="bcln" onclick="logDay()">&#10003;&nbsp; Log clean day</button>
+    <button class="brel" onclick="doRelapse()">I relapsed</button>
+  </div>
+  <button class="bsos" onclick="showTab('sos')">&#9888;&nbsp; I'm struggling right now</button>
+
+  <div class="setup-link">
+    <p>To make this app open automatically every morning, set up the iOS Shortcut.</p>
+    <button onclick="document.getElementById('setup-modal').classList.add('open')">How to set up the daily reminder &#8599;</button>
+  </div>
+</div>
+
+<!-- SOS -->
+<div id="sos" class="tc">
+  <div class="sos-hdr">
+    <div class="sos-ttl">The urge will pass.</div>
+    <div class="sos-sub">It peaks in 3-5 minutes. It always fades within 15. You just have to outlast it.</div>
+  </div>
+
+  <button class="timer-btn" onclick="toggleTimer()">
+    <div class="timer-d" id="tdisp">15:00</div>
+    <div class="timer-l" id="tlbl">Tap to start the urge clock</div>
+  </button>
+
+  <div class="slbl">Do one of these — right now</div>
+
+  <div class="tc-card" onclick="markDone(this)">
+    <div class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+    <div><div class="tc-ttl">20 push-ups — floor, now</div><div class="tc-desc">Redirects blood flow, releases competing endorphins, breaks the mental loop. Do it before anything else.</div></div>
+  </div>
+  <div class="tc-card" onclick="markDone(this)">
+    <div class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z"/></svg></div>
+    <div><div class="tc-ttl">Cold shower — 2 minutes</div><div class="tc-desc">Activates the vagus nerve, triggers a norepinephrine surge, physically resets your arousal state.</div></div>
+  </div>
+  <div class="tc-card" onclick="startBreath()">
+    <div class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17.7 7.7a2.5 2.5 0 111.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1111 8H2"/><path d="M12.6 19.4A2 2 0 1114 16H2"/></svg></div>
+    <div><div class="tc-ttl">4-7-8 breathing</div><div class="tc-desc" id="bdesc">Inhale 4s, hold 7s, exhale 8s. Activates your parasympathetic system. Tap to guide.</div></div>
+  </div>
+  <div class="tc-card" onclick="markDone(this)">
+    <div class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.09 10.9a19.79 19.79 0 01-3.07-8.67A2 2 0 012 0h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 14v2.92z"/></svg></div>
+    <div><div class="tc-ttl">Call someone</div><div class="tc-desc">Accountability is the single strongest predictor of long-term recovery. You were not built to fight this alone.</div></div>
+  </div>
+
+  <div class="slbl">Reality check</div>
+
+  <div class="reality-card">
+    <div class="reality-label">Think about this</div>
+    <div class="reality-text" id="reality-text"></div>
+  </div>
+  <div class="reality-card">
+    <div class="reality-label">The science</div>
+    <div class="reality-text">Your prefrontal cortex — the part that makes you a capable, controlled, respected man — is physically shrinking with every session. You are making yourself less. That is not a metaphor.</div>
+  </div>
+  <div class="reality-card">
+    <div class="reality-label">The streak</div>
+    <div class="reality-text" id="sos-streak-msg"></div>
+  </div>
+</div>
+
+<!-- JOURNAL -->
+<div id="journal" class="tc">
+  <div class="log-form">
+    <div class="lf-title">Log an urge</div>
+    <label class="form-label">What triggered it?</label>
+    <div class="chip-row" id="trigger-chips">
+      <button class="chip" onclick="selectChip(this)">Boredom</button>
+      <button class="chip" onclick="selectChip(this)">Stress</button>
+      <button class="chip" onclick="selectChip(this)">Loneliness</button>
+      <button class="chip" onclick="selectChip(this)">Late night</button>
+      <button class="chip" onclick="selectChip(this)">Social media</button>
+      <button class="chip" onclick="selectChip(this)">Anger</button>
+      <button class="chip" onclick="selectChip(this)">Tiredness</button>
+      <button class="chip" onclick="selectChip(this)">Other</button>
+    </div>
+    <label class="form-label">Outcome</label>
+    <div class="outcome-row">
+      <button class="oc-btn" id="ob-r" onclick="selectOutcome('resist')">&#10003; I resisted</button>
+      <button class="oc-btn" id="ob-g" onclick="selectOutcome('gave')">&#8593; I gave in</button>
+    </div>
+    <button class="log-btn" onclick="submitUrge()">Save entry</button>
+  </div>
+  <div class="patterns-card" id="patterns-card" style="display:none">
+    <div class="pat-title">Your patterns</div>
+    <div id="patterns-content"></div>
+  </div>
+  <div class="slbl" id="entries-label" style="display:none">Recent entries</div>
+  <div id="entry-list"></div>
+</div>
+
+<!-- WORDS -->
+<div id="words" class="tc">
+  <div id="ql"></div>
+</div>
+
+<!-- COST -->
+<div id="costs" class="tc">
+  <p style="font-size:13px;color:var(--t2);line-height:1.7;margin-bottom:1.25rem">What compulsive pornography and masturbation use actually costs you. Not a lecture. Evidence.</p>
+
+  <div class="cost-sect">Your brain</div>
+  <div class="cc" style="border-left-color:#7c3aed">
+    <div class="cc-ttl">Shrinks your prefrontal cortex</div>
+    <div class="cc-desc">Kühn and Gallinat (2014) found measurably reduced grey matter in reward-processing regions of regular porn users. Less grey matter means less willpower, worse impulse control, weaker decisions. Every session physically diminishes the part of you that makes you capable.</div>
+  </div>
+  <div class="cc" style="border-left-color:#7c3aed">
+    <div class="cc-ttl">Dopamine receptor desensitisation</div>
+    <div class="cc-desc">Repeated overstimulation blunts your dopamine receptors. Real work, real goals, real relationships stop feeling rewarding. You become numb to ordinary life and need increasingly extreme stimulation to feel anything.</div>
+  </div>
+  <div class="cc" style="border-left-color:#7c3aed">
+    <div class="cc-ttl">Impaired working memory and focus</div>
+    <div class="cc-desc">Multiple studies link heavier pornography use to reduced working memory capacity — the same cognitive system that governs concentration, planning, and self-regulation. You are paying for it every day without knowing it.</div>
+  </div>
+
+  <div class="cost-sect">Your body</div>
+  <div class="cc" style="border-left-color:#059669">
+    <div class="cc-ttl">Testosterone suppression</div>
+    <div class="cc-desc">Exton et al. (2001) measured a 45% increase in testosterone after 7 days of abstinence. Testosterone governs energy, ambition, drive, and physical strength. Every time you give in, you are actively choosing a lower-performing body.</div>
+  </div>
+  <div class="cc" style="border-left-color:#059669">
+    <div class="cc-ttl">Porn-induced erectile dysfunction</div>
+    <div class="cc-desc">PIED is increasingly common in men under 35. Your brain becomes conditioned to screen novelty. Real intimacy with a real person gradually loses its ability to compete. You are training yourself out of the thing that matters most.</div>
+  </div>
+  <div class="cc" style="border-left-color:#059669">
+    <div class="cc-ttl">Disrupted sleep</div>
+    <div class="cc-desc">Dopamine spikes delay sleep onset and disrupt circadian rhythm. Poor sleep compounds everything else — mood, cortisol, impulse control, and motivation all worsen. You start the next day weaker than you should be.</div>
+  </div>
+
+  <div class="cost-sect">Your relationships</div>
+  <div class="cc" style="border-left-color:#db2777">
+    <div class="cc-ttl">Warped expectations of intimacy</div>
+    <div class="cc-desc">Pornography trains your brain to treat people as objects and intimacy as performance. Research consistently links heavy use to lower relationship satisfaction for both partners. You are making yourself worse at love before you have even started.</div>
+  </div>
+  <div class="cc" style="border-left-color:#db2777">
+    <div class="cc-ttl">The woman you will love someday</div>
+    <div class="cc-desc">She exists. She is making her own choices right now, trying to become someone worth loving. She deserves a man who has been doing the same. What you do in private right now is either earning that, or forfeiting it.</div>
+  </div>
+  <div class="cc" style="border-left-color:#db2777">
+    <div class="cc-ttl">Secrecy and shame</div>
+    <div class="cc-desc">Every session deepens the habit of hiding. You become practiced at concealment and incapable of genuine vulnerability. Real intimacy requires the exact opposite. You cannot be fully known and fully loved while keeping this.</div>
+  </div>
+
+  <div class="cost-sect">Your time</div>
+  <div class="cc" style="border-left-color:#b45309">
+    <div class="cc-ttl">40 to 100 hours per month</div>
+    <div class="cc-desc">That is one to two and a half full working weeks, every year, compounding. The men you most respect did not build what they built by spending their hours this way. Neither will you.</div>
+  </div>
+
+  <div class="cost-sect">Your identity</div>
+  <div class="cc" style="border-left-color:#7f1d1d">
+    <div class="cc-ttl">The man you are building — or failing to build</div>
+    <div class="cc-desc">At 35, you will be one of two men. One built himself across a decade of small, private choices — what he consumed, how he spent his time, what he permitted himself. The other did not. Those men will have different bodies, different relationships, different self-respect. You are choosing which one right now.</div>
+  </div>
+  <div class="cc" style="border-left-color:#7f1d1d">
+    <div class="cc-ttl">Your future children</div>
+    <div class="cc-desc">They will learn what strength, discipline, and character look like from you. They will inherit the man you build. What are you building for them?</div>
+  </div>
+</div>
+
+<!-- SETUP MODAL -->
+<div class="modal-overlay" id="setup-modal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal">
+    <h3>Daily morning reminder</h3>
+    <p>iOS cannot be forced to open an app on unlock, but this Shortcut makes it open automatically every morning before you do anything else.</p>
+    <ol>
+      <li>Open the <strong>Shortcuts</strong> app on your iPhone</li>
+      <li>Tap <strong>Automation</strong> at the bottom</li>
+      <li>Tap <strong>+</strong> then <strong>Personal Automation</strong></li>
+      <li>Choose <strong>Time of Day</strong> — set it to your wake-up time — Daily</li>
+      <li>Tap <strong>Next</strong>, then <strong>Add Action</strong></li>
+      <li>Search for <strong>Open App</strong> — select <strong>Iron Will</strong> (this file, saved to your home screen)</li>
+      <li>Tap <strong>Next</strong>, turn off <strong>Ask Before Running</strong></li>
+      <li>Tap <strong>Done</strong></li>
+    </ol>
+    <p style="margin-top:.75rem">Every morning at that time, your phone will open Iron Will and the gate will run before anything else.</p>
+    <p><strong>To make this harder to skip:</strong> go to Settings → Screen Time → set a Screen Time passcode (different from your phone passcode) and give it to someone you trust.</p>
+    <button class="modal-close" onclick="document.getElementById('setup-modal').classList.remove('open')">Close</button>
+  </div>
+</div>
+
+<script>
+const QUOTES=[
+  {t:"You have power over your mind, not outside events. Realise this, and you will find strength.",s:"Marcus Aurelius",c:"bph"},
+  {t:"The first and greatest victory is to conquer yourself.",s:"Plato",c:"bph"},
+  {t:"No man is free who is not master of himself.",s:"Epictetus",c:"bph"},
+  {t:"He who conquers himself is the mightiest warrior.",s:"Confucius",c:"bph"},
+  {t:"Conquer yourself rather than the world.",s:"René Descartes",c:"bph"},
+  {t:"The successful warrior is the average man, with laser-like focus.",s:"Bruce Lee",c:"bph"},
+  {t:"Strength does not come from physical capacity. It comes from an indomitable will.",s:"Mahatma Gandhi",c:"bph"},
+  {t:"I am the master of my fate. I am the captain of my soul.",s:"William Ernest Henley",c:"bph"},
+  {t:"Self-discipline is the bridge between goals and accomplishment.",s:"Jim Rohn",c:"bph"},
+  {t:"What you do in secret eventually defines you in public.",s:"Recovery principle",c:"bph"},
+  {t:"A man who cannot govern himself can govern nothing else.",s:"Ancient proverb",c:"bph"},
+  {t:"To bear trials with a calm mind robs misfortune of its strength and burden.",s:"Seneca",c:"bph"},
+  {t:"Flee from sexual immorality. Your body is a temple of the Holy Spirit.",s:"1 Corinthians 6:18-19",c:"bf"},
+  {t:"And those who guard their private parts — it is they who are the inheritors of Paradise.",s:"Quran 23:5-10",c:"bf"},
+  {t:"Watch and pray so that you will not fall into temptation. The spirit is willing, but the flesh is weak.",s:"Matthew 26:41",c:"bf"},
+  {t:"Do not be overcome by evil, but overcome evil with good.",s:"Romans 12:21",c:"bf"},
+  {t:"A disciplined mind leads to happiness. An undisciplined mind leads to suffering.",s:"Dalai Lama",c:"bf"},
+  {t:"Blessed is the one who perseveres under trial, because when he has stood the test, he will receive the crown.",s:"James 1:12",c:"bf"},
+  {t:"Be sober-minded; be watchful. Your adversary prowls around like a roaring lion.",s:"1 Peter 5:8",c:"bf"},
+  {t:"Your urge is not you. It is weather passing through. You are the sky.",s:"Acceptance and Commitment Therapy",c:"bsc"},
+  {t:"Every time you resist, you rewire your brain. Every time you give in, you deepen the groove.",s:"Neuroscience of habit",c:"bsc"},
+  {t:"Dopamine is not about pleasure. It is about pursuit. Break the false pursuit.",s:"Dr Andrew Huberman",c:"bsc"},
+  {t:"Recovery is not the absence of urges. It is choosing not to act on them, again and again, until the new self becomes the default.",s:"Addiction research",c:"bsc"},
+  {t:"Urges are like waves. You can learn to surf them rather than drown in them.",s:"Marlatt and Gordon",c:"bsc"},
+  {t:"The brain that got you into this is not the brain you will have at day 90. It is already changing.",s:"Neuroplasticity research",c:"bsc"},
+];
+
+const GATE_MSGS=[
+  {t:"The woman you want to love someday is making choices right now. She is trying to become someone worth loving. She deserves a man doing the same. You are that man — or you are not. That is decided today.",s:""},
+  {t:"At 35, you will be one of two men. One built himself across a decade of private choices. The other did not. Those two men will have entirely different lives, bodies, and self-respect. You are choosing right now which one you become.",s:""},
+  {t:"The men who shaped history — Aurelius, Churchill, your grandfather — faced harder things than this. They chose discipline when comfort was available. That choice is the one that mattered. It is available to you right now.",s:""},
+  {t:"Your future children will not remember your words. They will inherit the man you built. What are you building for them today?",s:""},
+  {t:"Every morning you complete this is a vote. Every morning you do not is a vote for the other side. The votes are accumulating. The election is your character. You are winning it or losing it right now.",s:""},
+  {t:"The version of you with full testosterone, a clear prefrontal cortex, and a clean conscience is available. He is not a fantasy. He is the biological result of the choice you make this morning.",s:""},
+  {t:"You already know what giving in feels like after. The 30 seconds of relief and the hours of diminishment. You have done this accounting before. The numbers do not change.",s:""},
+  {t:"Nobody who respects themselves is watching what you watch. That is not a judgement. It is an observation worth sitting with.",s:""},
+  {t:"There is a version of you that nobody has met yet — not because he does not exist, but because you have not built him. He is possible. This morning is part of building him.",s:""},
+];
+
+const REALITY_CHECKS=[
+  "The woman you want to build a life with deserves a man who did not spend his years on this. She is making choices right now. So are you.",
+  "Your future self — settled, proud, trusted by the people he loves — is watching what you do in this moment. What is he seeing?",
+  "The men you most admire: would this be part of who they are? Would they know this about you?",
+  "You already know how you will feel in 20 minutes if you give in. You have done that calculation before. The answer does not change.",
+  "Every urge you ride out is a deposit. Every one you give in to is a withdrawal. You already know which account you want to be building.",
+  "Your prefrontal cortex — the thing that makes you sharp, controlled, and capable — is currently fighting for you. Help it.",
+];
+
+const STATUS=[
+  [0,0,"Begin. That is all that is required of you today."],
+  [1,3,"You have started. That separates you from most men."],
+  [4,6,"Four to six days. The initial withdrawal is real. You are through the worst of it."],
+  [7,13,"One week. Testosterone is measurably higher. Your brain is beginning to rewire."],
+  [14,20,"Two weeks. The dopamine fog is lifting. You are becoming sharper."],
+  [21,29,"Three weeks. Habit researchers say this is when new patterns begin to solidify."],
+  [30,44,"One month. Your prefrontal cortex has begun to rebuild. You are not who you were at day one."],
+  [45,59,"45 days. You are past the point most people reach. Keep going."],
+  [60,89,"Two months. The neurological reset is underway. Real life is starting to feel rewarding again."],
+  [90,179,"90 days. Most researchers cite this as the full reset point. You have done it. Now stay."],
+  [180,364,"Six months. You are not fighting an addiction any more. You are maintaining a character."],
+  [365,9999,"One year. Who you are now is who you chose to become. Remember that."],
+];
+
+let streak=0,lastCI=null,lastMorning=null,dayMap={},urges=[];
+let timerSec=900,timerOn=false,timerIv=null,breathOn=false;
+let selectedTrigger=null,selectedOutcome=null;
+let affirmsClicked=0,gateStep=0,gateCountdown=15,gateCountdownIv=null;
+
+function getData(){
+  try{return JSON.parse(localStorage.getItem('iw3')||'{}');}catch(e){return{};}
+}
+function saveData(){
+  try{localStorage.setItem('iw3',JSON.stringify({s:streak,lc:lastCI,lm:lastMorning,dm:dayMap,ur:urges}));}catch(e){}
+}
+function today(){return new Date().toISOString().slice(0,10);}
+
+function load(){
+  const d=getData();
+  streak=d.s||0;lastCI=d.lc||null;lastMorning=d.lm||null;dayMap=d.dm||{};urges=d.ur||[];
+  renderHome();buildWords();renderJournal();setRealityCheck();setSosStreak();
+  // Gate check
+  if(lastMorning!==today()){
+    showGate();
+  } else {
+    document.getElementById('gate').style.display='none';
+  }
+}
+
+function showGate(){
+  const d=getData();
+  document.getElementById('g-streak').textContent=streak;
+  const hr=new Date().getHours();
+  const greeting=hr<12?'Good morning.':hr<17?'Good afternoon.':'Good evening.';
+  document.getElementById('g-greeting').textContent=greeting;
+  // Pick today's message
+  const doy=Math.floor((new Date()-new Date(new Date().getFullYear(),0,0))/86400000);
+  const msg=GATE_MSGS[doy%GATE_MSGS.length];
+  document.getElementById('g-msg').textContent='\u201c'+msg.t+'\u201d';
+  document.getElementById('g-msg-src').textContent=msg.s;
+}
+
+function nextStep(n){
+  document.getElementById('gs'+(n-1)).classList.remove('active');
+  document.getElementById('gs'+n).classList.add('active');
+  gateStep=n;
+  if(n===2){startGateCountdown();}
+}
+
+function tickAffirm(el){
+  if(el.classList.contains('ticked'))return;
+  el.classList.add('ticked');affirmsClicked++;
+  if(affirmsClicked>=3){document.getElementById('affirm-next').disabled=false;}
+}
+
+function startGateCountdown(){
+  gateCountdown=15;
+  document.getElementById('g-t').textContent=gateCountdown;
+  gateCountdownIv=setInterval(()=>{
+    gateCountdown--;
+    document.getElementById('g-t').textContent=gateCountdown;
+    if(gateCountdown<=0){
+      clearInterval(gateCountdownIv);
+      document.getElementById('gate-final').disabled=false;
+      document.getElementById('g-cd').textContent='You may begin your day.';
+    }
+  },1000);
+}
+
+function completeGate(){
+  lastMorning=today();saveData();
+  const gate=document.getElementById('gate');
+  gate.style.transition='opacity .4s';gate.style.opacity='0';
+  setTimeout(()=>{gate.style.display='none';gate.style.opacity='1';},400);
+}
+
+function logDay(){
+  const t=today();
+  if(lastCI===t){alert('Already logged for today. Come back tomorrow.');return;}
+  streak++;lastCI=t;dayMap[t]='clean';saveData();renderHome();
+  const n=document.getElementById('snum');
+  n.style.transition='transform .2s';n.style.transform='scale(1.2)';
+  setTimeout(()=>n.style.transform='scale(1)',220);
+}
+
+function doRelapse(){
+  if(!confirm('Reset your streak?\n\nEvery day you fought was real neurological growth. The damage is not erased by one relapse. Start again now.'))return;
+  const t=today();dayMap[t]='relapse';streak=0;lastCI=t;saveData();renderHome();
+}
+
+function renderHome(){
+  document.getElementById('snum').textContent=streak;
+  let msg=STATUS[0][2];
+  for(const [mn,mx,m] of STATUS){if(streak>=mn&&streak<=mx){msg=m;break;}}
+  document.getElementById('smsg').textContent=msg;
+  const C=2*Math.PI*74,off=C-Math.min(streak/90,1)*C;
+  const p=document.getElementById('prog');
+  p.style.strokeDasharray=C;p.style.strokeDashoffset=off;
+  p.setAttribute('stroke',streak>=30?'#4ade80':streak>=7?'#f59e0b':'#ef4444');
+  buildCalendar();
+  const doy=Math.floor((new Date()-new Date(new Date().getFullYear(),0,0))/86400000);
+  const q=QUOTES[doy%QUOTES.length];
+  document.getElementById('dq').textContent='\u201c'+q.t+'\u201d';
+  document.getElementById('dqs').textContent='\u2014 '+q.s;
+  setSosStreak();
+}
+
+function buildCalendar(){
+  const grid=document.getElementById('cal-grid');grid.innerHTML='';
+  ['S','M','T','W','T','F','S'].forEach(d=>{const el=document.createElement('div');el.className='cdl';el.textContent=d;grid.appendChild(el);});
+  const todayStr=today(),now=new Date();
+  const start=new Date(now);start.setDate(start.getDate()-34-now.getDay());
+  for(let i=0;i<35;i++){
+    const d=new Date(start);d.setDate(d.getDate()+i);
+    const ds=d.toISOString().slice(0,10);
+    const cell=document.createElement('div');cell.className='cd';
+    if(d>now)cell.classList.add('future');
+    else if(dayMap[ds]==='clean')cell.classList.add('clean');
+    else if(dayMap[ds]==='relapse')cell.classList.add('relapse');
+    if(ds===todayStr)cell.classList.add('today');
+    grid.appendChild(cell);
+  }
+}
+
+function setRealityCheck(){
+  const doy=Math.floor((new Date()-new Date(new Date().getFullYear(),0,0))/86400000);
+  document.getElementById('reality-text').textContent=REALITY_CHECKS[doy%REALITY_CHECKS.length];
+}
+
+function setSosStreak(){
+  const msgs=[
+    streak===0?'You are at day zero. This is the hardest place to be. Start now and do not look back.'
+    :streak===1?'One day. That is more than yesterday. Keep the chain.'
+    :`You are on day ${streak}. That is ${streak} consecutive mornings you chose this. Do not let this be the one where you did not.`
+  ];
+  const el=document.getElementById('sos-streak-msg');
+  if(el)el.textContent=msgs[0];
+}
+
+function showTab(id){
+  ['home','sos','journal','words','costs'].forEach(t=>{
+    document.getElementById(t).classList.toggle('active',t===id);
+    document.getElementById('tb-'+t).classList.toggle('active',t===id);
+  });
+  if(id==='journal')renderJournal();
+}
+
+function toggleTimer(){
+  if(timerOn){clearInterval(timerIv);timerOn=false;timerSec=900;document.getElementById('tdisp').textContent='15:00';document.getElementById('tlbl').textContent='Tap to start the urge clock';return;}
+  timerOn=true;document.getElementById('tlbl').textContent='Running \u2014 tap to reset';
+  timerIv=setInterval(()=>{
+    timerSec--;
+    if(timerSec<=0){clearInterval(timerIv);timerOn=false;document.getElementById('tdisp').textContent='Done';document.getElementById('tlbl').textContent='You made it. The urge passed. It always does.';return;}
+    const m=Math.floor(timerSec/60),s=timerSec%60;
+    document.getElementById('tdisp').textContent=m+':'+(s<10?'0':'')+s;
+  },1000);
+}
+
+function markDone(el){el.classList.add('done');}
+
+const BP=[{l:'Inhale\u2026',d:4000},{l:'Hold\u2026',d:7000},{l:'Exhale\u2026',d:8000}];
+function startBreath(){
+  if(breathOn)return;breathOn=true;
+  function run(i){if(!breathOn)return;document.getElementById('bdesc').textContent=BP[i%3].l;setTimeout(()=>run(i+1),BP[i%3].d);}
+  run(0);setTimeout(()=>{breathOn=false;document.getElementById('bdesc').textContent='Good. Your nervous system is calmer. Hold this.';},57000);
+}
+
+function selectChip(el){
+  document.querySelectorAll('#trigger-chips .chip').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');selectedTrigger=el.textContent;
+}
+
+function selectOutcome(o){
+  selectedOutcome=o;
+  document.getElementById('ob-r').className='oc-btn'+(o==='resist'?' sr':'');
+  document.getElementById('ob-g').className='oc-btn'+(o==='gave'?' sg':'');
+}
+
+function submitUrge(){
+  if(!selectedTrigger||!selectedOutcome){alert('Select a trigger and outcome.');return;}
+  const now=new Date();
+  urges.unshift({date:now.toISOString().slice(0,10),hour:now.getHours(),trigger:selectedTrigger,outcome:selectedOutcome});
+  if(urges.length>60)urges.pop();
+  saveData();
+  document.querySelectorAll('#trigger-chips .chip').forEach(c=>c.classList.remove('selected'));
+  selectedTrigger=null;selectedOutcome=null;
+  document.getElementById('ob-r').className='oc-btn';
+  document.getElementById('ob-g').className='oc-btn';
+  renderJournal();
+}
+
+function renderJournal(){
+  if(!urges.length){document.getElementById('patterns-card').style.display='none';document.getElementById('entries-label').style.display='none';document.getElementById('entry-list').innerHTML='';return;}
+  document.getElementById('patterns-card').style.display='block';
+  document.getElementById('entries-label').style.display='block';
+  const tc={},hc={};let res=0,gave=0;
+  urges.forEach(u=>{
+    tc[u.trigger]=(tc[u.trigger]||0)+1;
+    const slot=u.hour<6?'Night':u.hour<12?'Morning':u.hour<17?'Afternoon':u.hour<21?'Evening':'Late night';
+    hc[slot]=(hc[slot]||0)+1;
+    u.outcome==='resist'?res++:gave++;
+  });
+  const topT=Object.entries(tc).sort((a,b)=>b[1]-a[1])[0];
+  const topH=Object.entries(hc).sort((a,b)=>b[1]-a[1])[0];
+  const rate=Math.round(res/(res+gave)*100);
+  document.getElementById('patterns-content').innerHTML=`
+    <div class="pat-row"><div class="pat-label">Top trigger</div><div class="pat-val">${topT[0]}</div></div>
+    <div class="pat-row"><div class="pat-label">Most vulnerable time</div><div class="pat-val">${topH[0]}</div></div>
+    <div class="pat-row"><div class="pat-label">Resistance rate</div><div class="pat-val">${rate}%</div></div>
+    <div class="pat-row"><div class="pat-label">Urges logged</div><div class="pat-val">${urges.length}</div></div>
+  `;
+  document.getElementById('entry-list').innerHTML=urges.slice(0,15).map(u=>{
+    const h=u.hour%12||12,ap=u.hour<12?'am':'pm';
+    return `<div class="entry"><div><div class="entry-meta">${u.date} &middot; ${h}${ap}</div><div class="entry-trigger">${u.trigger}</div></div><div class="eo ${u.outcome==='resist'?'r':'g'}">${u.outcome==='resist'?'Resisted':'Gave in'}</div></div>`;
+  }).join('');
+}
+
+function buildWords(){
+  const tl={bf:'Faith',bph:'Philosophy',bsc:'Science'};
+  document.getElementById('ql').innerHTML=QUOTES.map(q=>
+    `<div class="aq"><span class="badge ${q.c}">${tl[q.c]}</span><div class="at">\u201c${q.t}\u201d</div><div class="asrc">\u2014 ${q.s}</div></div>`
+  ).join('');
+}
+
+load();
+</script>
+</body>
+</html>
